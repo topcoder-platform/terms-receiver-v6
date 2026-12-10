@@ -1,5 +1,11 @@
 # terms-receiver-v6 — Data flow and classification
 
+## Personally identifiable information (PII)
+
+**Signing callbacks.** The receiver processes signed DocuSign XML containing an envelope identifier, status and, when supplied, signer email and template name. A completion event can link a member to a specific agreement or tax-form template. [receiver.controller.ts](../src/receiver.controller.ts) · [receiver.service.ts](../src/receiver.service.ts)
+
+**Handling.** Classify that association and the raw callback as restricted legal PII. Reconcile using an authorized envelope reference and status. Omit signer addresses and XML from general incident logs.
+
 ## Data in motion
 
 Verify the HMAC over the original request bytes, parse the envelope and validate its status and identifier. Completed envelopes enter the transactional agreement path. Resolve the template mapping and check bans and existing agreements. Publish applicable notifications after the transaction. A successful callback alone does not prove downstream delivery.
