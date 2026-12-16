@@ -8,7 +8,7 @@ Set `POSTGRES_URL` and `DB_SCHEMA_NAME` to the existing database and schema. `sr
 
 In ECS, every configuration setting is injected through a Parameter Store `SecureString` reference in the task definition. Credentials and configuration are not baked into the image. The app runs as an unprivileged user.
 
-CircleCI verifies contracts and dependencies, then builds committed source in a job without a deployment context. A separate job uses CircleCI OIDC v3 and the SHA-pinned `tc-deploy-scripts` v2.0.9 suite to publish the prebuilt image, require a fresh scan with no medium/high/critical/undefined findings, and promote its digest to the existing ECS service. `develop` targets dev and `master` targets production after verification and build pass. Deployment uses reviewed JSON manifests and the `terms-receiver-v6-dev-deploy` / `terms-receiver-v6-prod-deploy` contexts, with no Auth0 broker or static AWS credential fallback. See [deployment setup](deploy/README.md) for the installed IAM/context identities and production prerequisites and merge-based releases.
+CircleCI verifies contracts and dependencies, then builds committed source in a job without a deployment context. A separate job uses CircleCI OIDC v3 and the revision of `tc-deploy-scripts` pinned in the production workflow to publish the prebuilt image, require a fresh scan with no medium/high/critical/undefined findings, and promote its digest to the existing ECS service. `develop` targets dev and `master` targets production after verification and build pass. Deployment uses reviewed JSON manifests and the `terms-receiver-v6-dev-deploy` / `terms-receiver-v6-prod-deploy` contexts, with no Auth0 broker or static AWS credential fallback. See [deployment setup](deploy/README.md) for the installed IAM/context identities and production prerequisites and merge-based releases.
 
 After the PR from `develop` to `master` is reviewed and merged, CircleCI runs verification and builds the image, then waits at `approve-prod`. Open the `build` workflow in CircleCI and approve `approve-prod` to start `deploy-prod`. Development deployments run automatically after verification and build pass.
 
@@ -16,4 +16,8 @@ GitHub runs CodeQL with extended security queries and Dependabot checks npm, Doc
 
 The deployment preserves the Node-based container health check, so the runtime image does not need curl. Images use immutable commit/build-number release tags and ECS runs the scanned digest. Each retry publishes under its own build number. Roles, resources, networking and SSM references remain intact, and a rollback fails the release. Application parameters live under `/config/terms-receiver-v6/appvar/`; the deployment identity cannot read their values.
 
-Shared M2M token acquisition, caching, and Bus API publishing use `tc-core-library-js` pinned to the verified-email v4 backport (`c2df92b2227089909ab6e229df0ec6b658bb431a`). Event envelopes and best-effort publication behavior are preserved.
+Shared M2M token acquisition, caching, and Bus API publishing use `tc-core-library-js` at the revision pinned in package.json and the lockfile. Event envelopes and best-effort publication behavior are preserved.
+
+## Production technical and security runbook
+
+[Service overview and runbook contents](docs/runbook-01-service-overview.md)
